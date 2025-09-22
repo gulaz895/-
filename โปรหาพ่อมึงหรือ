@@ -1,0 +1,185 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- ====== POPUP UI ======
+local popupGui = Instance.new("ScreenGui")
+popupGui.Name = "PopupGui"
+popupGui.Parent = PlayerGui
+
+local popupFrame = Instance.new("Frame")
+popupFrame.Size = UDim2.new(0, 400, 0, 200)
+popupFrame.Position = UDim2.new(0.5, -200, 0.5, -100)
+popupFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+popupFrame.BackgroundTransparency = 0.2
+popupFrame.BorderSizePixel = 2
+popupFrame.Parent = popupGui
+
+local popupText = Instance.new("TextLabel")
+popupText.Size = UDim2.new(1, -20, 0.5, -10)
+popupText.Position = UDim2.new(0, 10, 0, 10)
+popupText.BackgroundTransparency = 1
+popupText.Text = "มึงจะโปรหาพ่อมึงรึ?"
+popupText.TextColor3 = Color3.fromRGB(255, 255, 255)
+popupText.TextScaled = true
+popupText.Font = Enum.Font.SourceSansBold
+popupText.Parent = popupFrame
+
+-- ปุ่ม "ใช้ต่อ"
+local btnContinue = Instance.new("ImageButton")
+btnContinue.Size = UDim2.new(0, 60, 0, 60)
+btnContinue.Position = UDim2.new(0.05, 0, 0.65, 0)
+btnContinue.BackgroundTransparency = 1
+btnContinue.Image = "rbxassetid://13726944018" -- เปลี่ยนเป็นไอคอนที่ชอบ
+btnContinue.Parent = popupFrame
+local continueCorner = Instance.new("UICorner")
+continueCorner.CornerRadius = UDim.new(0.5,0)
+continueCorner.Parent = btnContinue
+
+-- ปุ่ม "ออกแม่ง"
+local btnExit = Instance.new("ImageButton")
+btnExit.Size = UDim2.new(0, 60, 0, 60)
+btnExit.Position = UDim2.new(0.5, 0, 0.65, 0)
+btnExit.BackgroundTransparency = 1
+btnExit.Image = "rbxassetid://13726944016" -- เปลี่ยนเป็นไอคอนออก
+btnExit.Parent = popupFrame
+local exitCorner = Instance.new("UICorner")
+exitCorner.CornerRadius = UDim.new(0.5,0)
+exitCorner.Parent = btnExit
+
+-- ====== ฟังก์ชัน MAIN UI ======
+local function startMainUI()
+    local mainGui = Instance.new("ScreenGui")
+    mainGui.Name = "MainUI"
+    mainGui.Parent = PlayerGui
+
+    local mainFrame = Instance.new("Frame")
+    mainFrame.Size = UDim2.new(0, 500, 0, 300)
+    mainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
+    mainFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    mainFrame.BorderSizePixel = 0
+    mainFrame.ClipsDescendants = true
+    mainFrame.Parent = mainGui
+
+    local frameCorner = Instance.new("UICorner")
+    frameCorner.CornerRadius = UDim.new(0,20)
+    frameCorner.Parent = mainFrame
+
+    -- ปุ่มเปิด/ปิด UI
+    local toggleBtn = Instance.new("TextButton")
+    toggleBtn.Size = UDim2.new(0, 50, 0, 50)
+    toggleBtn.Position = UDim2.new(0,10,0,10)
+    toggleBtn.Text = "☰"
+    toggleBtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+    toggleBtn.TextColor3 = Color3.fromRGB(255,255,255)
+    toggleBtn.Font = Enum.Font.SourceSansBold
+    toggleBtn.TextScaled = true
+    toggleBtn.Parent = mainFrame
+    local toggleCorner = Instance.new("UICorner")
+    toggleCorner.CornerRadius = UDim.new(0.5,0)
+    toggleCorner.Parent = toggleBtn
+    toggleBtn.MouseButton1Click:Connect(function()
+        mainFrame.Visible = not mainFrame.Visible
+    end)
+
+    -- ปุ่มวิ่งเร็วแบบกลม
+    local runBtn = Instance.new("TextButton")
+    runBtn.Size = UDim2.new(0,80,0,80)
+    runBtn.Position = UDim2.new(0,10,0,70)
+    runBtn.Text = "🏃"
+    runBtn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+    runBtn.TextColor3 = Color3.fromRGB(255,255,255)
+    runBtn.Font = Enum.Font.SourceSansBold
+    runBtn.TextScaled = true
+    runBtn.Parent = mainFrame
+    local runCorner = Instance.new("UICorner")
+    runCorner.CornerRadius = UDim.new(0.5,0)
+    runCorner.Parent = runBtn
+    local runSpeedEnabled = false
+    runBtn.MouseButton1Click:Connect(function()
+        runSpeedEnabled = not runSpeedEnabled
+        runBtn.BackgroundColor3 = runSpeedEnabled and Color3.fromRGB(0,255,0) or Color3.fromRGB(0,170,255)
+    end)
+
+    -- Slider ปรับความเร็วเดิน
+    local speedSlider = Instance.new("Frame")
+    speedSlider.Size = UDim2.new(0,150,0,20)
+    speedSlider.Position = UDim2.new(0,110,0,100)
+    speedSlider.BackgroundColor3 = Color3.fromRGB(80,80,80)
+    speedSlider.Parent = mainFrame
+    local sliderCorner = Instance.new("UICorner")
+    sliderCorner.CornerRadius = UDim.new(0,10)
+    sliderCorner.Parent = speedSlider
+
+    local knob = Instance.new("TextButton")
+    knob.Size = UDim2.new(0,20,0,20)
+    knob.Position = UDim2.new(0,0,0,0)
+    knob.BackgroundColor3 = Color3.fromRGB(0,170,255)
+    knob.Text = ""
+    knob.Parent = speedSlider
+    local knobCorner = Instance.new("UICorner")
+    knobCorner.CornerRadius = UDim.new(0.5,0)
+    knobCorner.Parent = knob
+
+    local speedLabel = Instance.new("TextLabel")
+    speedLabel.Size = UDim2.new(0,50,0,20)
+    speedLabel.Position = UDim2.new(0,0,0,-25)
+    speedLabel.BackgroundTransparency = 1
+    speedLabel.TextColor3 = Color3.fromRGB(255,255,255)
+    speedLabel.TextScaled = true
+    speedLabel.Font = Enum.Font.SourceSansBold
+    speedLabel.Text = "16"
+    speedLabel.Parent = speedSlider
+
+    local dragging = false
+    knob.MouseButton1Down:Connect(function() dragging = true end)
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+    end)
+
+    RunService.RenderStepped:Connect(function()
+        if dragging then
+            local mouseX = LocalPlayer:GetMouse().X
+            local sliderX = speedSlider.AbsolutePosition.X
+            local sliderWidth = speedSlider.AbsoluteSize.X
+            local newX = math.clamp(mouseX - sliderX - knob.AbsoluteSize.X/2, 0, sliderWidth - knob.AbsoluteSize.X)
+            knob.Position = UDim2.new(0, newX,0,0)
+            local speedValue = math.floor((newX/(sliderWidth - knob.AbsoluteSize.X))*100)
+            speedLabel.Text = tostring(speedValue)
+        end
+    end)
+
+    -- ปุ่ม ESP แบบกลม
+    local espBtn = Instance.new("TextButton")
+    espBtn.Size = UDim2.new(0,50,0,50)
+    espBtn.Position = UDim2.new(0,180,0,10)
+    espBtn.Text = "👁️"
+    espBtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+    espBtn.TextColor3 = Color3.fromRGB(255,255,255)
+    espBtn.Font = Enum.Font.SourceSansBold
+    espBtn.TextScaled = true
+    espBtn.Parent = mainFrame
+    local espCorner = Instance.new("UICorner")
+    espCorner.CornerRadius = UDim.new(0.5,0)
+    espCorner.Parent = espBtn
+    local espEnabled = true
+    espBtn.MouseButton1Click:Connect(function()
+        espEnabled = not espEnabled
+        espBtn.BackgroundColor3 = espEnabled and Color3.fromRGB(70,70,70) or Color3.fromRGB(150,150,150)
+    end)
+
+    -- ====== Loop วิ่งเร็ว + ESP ======
+    RunService.RenderStepped:Connect(function()
+        -- วิ่งเร็ว
+        if runSpeedEnabled and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = tonumber(speedLabel.Text) or 16
+            LocalPlayer.Character.Humanoid.JumpPower = 50
+        elseif LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = 16
+            LocalPlayer.Character.Humanoid.JumpPower = 50
+        end
+
+        -- ESP
+        for _,
